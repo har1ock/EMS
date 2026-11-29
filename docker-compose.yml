@@ -1,20 +1,30 @@
-version: '3.8'
 services:
-
-  # Наш FastAPI додаток
   web:
     build: .
     ports:
       - "8000:8000"
-    volumes:
-      - ./app.db:/code/app.db # Зберігаємо базу SQLite на хості, щоб дані не зникали при перезапуску
+    env_file: .env
     environment:
-      - REDIS_URL=redis://redis:6379
+      DATABASE_URL: sqlite:////data/app.db
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - sqlite_data:/data
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
-  # Офіційне NoSQL сховище Redis
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  sqlite_data:

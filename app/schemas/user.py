@@ -1,11 +1,13 @@
-from pydantic import BaseModel, EmailStr, ConfigDict
-from typing import Optional
+from pydantic import BaseModel, EmailStr, ConfigDict, Field
+from typing import Optional, Literal
 
 
 class UserCreate(BaseModel):
-    """Схема валідації вхідних даних для створення (реєстрації) нового користувача."""
-    email: EmailStr # Автоматично перевіряє коректність формату електронної пошти
-    password: str
+    email: EmailStr
+    password: str = Field(min_length=8)
+
+class RoleUpdate(BaseModel):
+    role: Literal["user", "admin"]
 
 
 class UserOut(BaseModel):

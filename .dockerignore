@@ -1,8 +1,8 @@
-venv/
-.venv/
-__pycache__/
-.pytest_cache/
-app.db
-*.pyc
 .git
-.gitignore
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+app.db
+tests/

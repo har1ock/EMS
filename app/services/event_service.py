@@ -38,11 +38,11 @@ def get_event_list(
     Повертає список подій з підтримкою пагінації та фільтрації за локацією
     """
     query = db.query(Event)
-    
+
     if location:
-        query = query.filter(Event.location.ilike(f"%{location}"))
-    
-    return query.offset(skip).limit(limit).all()
+        query = query.filter(Event.location.ilike(f"%{location}%"))
+
+    return query.order_by(Event.date, Event.id).offset(skip).limit(limit).all()
 
 def update_event(db: Session, db_event: Event, update_data: EventUpdate) -> Event:
     """
